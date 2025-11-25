@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bat Cave | Command Center</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        bat: {
+                            950: '#020617', // Deepest Void
+                            900: '#0f172a', // Rich Background
+                            800: '#1e293b', // Surface
+                            700: '#334155', // Borders
+                            gold: '#d4af37', // Metallic Gold
+                            goldLight: '#fde047', // Light Gold
+                            silver: '#e2e8f0', // Muted Text
+                        },
+                    },
+                    fontFamily: {
+                        heading: ['"Cinzel"', 'serif'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'elegant': '0 10px 30px -10px rgba(0, 0, 0, 0.7)',
+                        'glow': '0 0 20px rgba(212, 175, 55, 0.15)',
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #020617;
+            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #020617 70%);
+            color: #e2e8f0;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-header {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+
+        /* Inputs */
+        .bat-input {
+            background-color: rgba(2, 6, 23, 0.5);
+            border: 1px solid #334155;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .bat-input:focus {
+            outline: none;
+            border-color: #d4af37;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        .bat-input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: transparent;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: rgba(234, 179, 8, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(234, 179, 8, 0.3);
+        }
+
+        .status-confirmed {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* Chart Bars Animation */
+        @keyframes growUp {
+            from {
+                height: 0;
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .chart-bar {
+            animation: growUp 1s ease-out forwards;
+        }
+
+        .chart-bar:hover {
+            filter: brightness(1.2);
+        }
+
+        /* Toast & Modal Transitions */
+        .toast {
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        #modalOverlay {
+            transition: opacity 0.3s ease;
+        }
+
+        #modalOverlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #modalContent {
+            transition: transform 0.3s ease;
+        }
+
+        #modalOverlay.hidden #modalContent {
+            transform: scale(0.95) translateY(10px);
+        }
+
+        /* Checkbox Custom Style */
+        .bat-checkbox {
+            appearance: none;
+            background-color: rgba(2, 6, 23, 0.5);
+            margin: 0;
+            font: inherit;
+            color: #d4af37;
+            width: 1.15em;
+            height: 1.15em;
+            border: 1px solid #334155;
+            border-radius: 0.15em;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+        }
+
+        .bat-checkbox::before {
+            content: "";
+            width: 0.65em;
+            height: 0.65em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em #d4af37;
+            transform-origin: center;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        .bat-checkbox:checked::before {
+            transform: scale(1);
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased flex h-screen overflow-hidden text-sm">
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-6 right-6 z-[100] flex flex-col gap-3"></div>
+
+    <!-- Add Reservation Modal -->
+    <div id="modalOverlay"
+        class="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div id="modalContent" class="w-full max-w-lg glass-panel rounded-lg p-8 relative border-t border-bat-gold/30">
+            <button onclick="toggleModal('modalOverlay')"
+                class="absolute top-4 right-4 text-gray-500 hover:text-white"><i class="fas fa-times"></i></button>
+            <h2 class="font-heading text-2xl text-white mb-1">Manual Override</h2>
+            <p class="text-xs text-bat-gold uppercase tracking-widest mb-6">Create New Reservation</p>
+
+            <form onsubmit="handleManualReservation(event)" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-1">Student
+                            Name</label>
+                        <input type="text" name="name" required class="w-full bat-input rounded p-2 text-sm"
+                            placeholder="e.g. Clark Kent">
+                    </div>
+                    <div>
+                        <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-1">Student
+                            ID</label>
+                        <input type="text" name="studentId" required class="w-full bat-input rounded p-2 text-sm"
+                            placeholder="e.g. 21-00000">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-1">Date</label>
+                        <input type="date" name="date" required
+                            class="w-full bat-input rounded p-2 text-sm text-gray-300">
+                    </div>
+                    <div>
+                        <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-1">Time</label>
+                        <input type="time" name="time" required
+                            class="w-full bat-input rounded p-2 text-sm text-gray-300">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-1">Booking Type</label>
+                    <select name="type" class="w-full bat-input rounded p-2 text-sm text-gray-300">
+                        <option value="Standard">Standard Study Spot (50/hr)</option>
+                        <option value="Event">Event Table (Flat 1000)</option>
+                    </select>
+                </div>
+                <div class="pt-4">
+                    <button type="submit"
+                        class="w-full bg-bat-gold hover:bg-white hover:text-bat-950 text-bat-950 font-bold uppercase tracking-widest py-3 rounded transition-colors duration-300">
+                        Confirm Entry
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Auth Overlay (Login & Register) -->
+    <div id="loginOverlay"
+        class="fixed inset-0 z-[90] bg-bat-950 flex flex-col items-center justify-center p-4 transition-opacity duration-500 overflow-y-auto">
+
+        <!-- Login Form Container -->
+        <div id="loginFormContainer"
+            class="w-full max-w-md glass-panel p-10 text-center relative overflow-hidden rounded-lg shadow-elegant">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-bat-gold to-transparent">
+            </div>
+            <div class="mb-8">
+                <div
+                    class="w-16 h-16 rounded-full border border-bat-gold/30 flex items-center justify-center mx-auto mb-6 bg-bat-900/50">
+                    <i class="fas fa-fingerprint text-bat-gold text-3xl"></i>
+                </div>
+                <h1 class="font-heading text-3xl text-white tracking-widest">Bat Cave</h1>
+                <p class="text-gray-500 text-[0.65rem] uppercase tracking-[0.3em] mt-2">Administrative Access</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-4 top-3.5 text-gray-500 text-xs"></i>
+                        <input type="text" id="usernameInput" placeholder="Username"
+                            class="w-full bat-input p-3 pl-10 tracking-wider placeholder-gray-600 focus:placeholder-gray-500 rounded text-sm">
+                    </div>
+                </div>
+                <div>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-4 top-3.5 text-gray-500 text-xs"></i>
+                        <input type="password" id="passwordInput" placeholder="Password"
+                            class="w-full bat-input p-3 pl-10 tracking-wider placeholder-gray-600 focus:placeholder-gray-500 rounded text-sm">
+                    </div>
+                    <p id="loginError"
+                        class="text-red-500 text-xs mt-3 hidden font-mono border border-red-900/50 bg-red-900/20 p-2 rounded text-center">
+                        Access Denied. Invalid Credentials.</p>
+                </div>
+                <button type="submit"
+                    class="w-full bg-gradient-to-r from-bat-gold to-yellow-600 text-bat-950 font-heading uppercase tracking-widest py-3 hover:brightness-110 transition-all duration-300 rounded shadow-glow font-bold mt-2">
+                    Decrypt
+                </button>
+            </form>
+            <div class="mt-6 border-t border-white/5 pt-4">
+                <p class="text-gray-500 text-xs">New Personnel? <button onclick="toggleAuthMode('register')"
+                        class="text-bat-gold hover:text-white transition-colors font-bold uppercase tracking-wider">Register
+                        Access</button></p>
+            </div>
+            <p class="mt-4 text-[0.6rem] text-gray-600 font-mono">Credentials: admin // wayne</p>
+        </div>
+
+        <!-- Registration Form Container (Hidden by default) -->
+        <div id="registerFormContainer"
+            class="w-full max-w-2xl glass-panel p-10 relative overflow-hidden rounded-lg shadow-elegant hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-bat-gold to-transparent">
+            </div>
+            <div class="mb-8 text-center">
+                <h1 class="font-heading text-2xl text-white tracking-widest">Personnel Registration</h1>
+                <p class="text-gray-500 text-[0.65rem] uppercase tracking-[0.3em] mt-2">Create Secure Profile</p>
+            </div>
+
+            <form onsubmit="handleRegistration(event)" class="space-y-4">
+                <!-- Row 1: Name -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div class="md:col-span-5">
+                        <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-1">First Name
+                            *</label>
+                        <input type="text" required class="w-full bat-input p-2 rounded text-sm placeholder-gray-600"
+                            placeholder="Bruce">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-1">M.I.</label>
+                        <input type="text" maxlength="1"
+                            class="w-full bat-input p-2 rounded text-sm placeholder-gray-600 text-center"
+                            placeholder="T">
+                    </div>
+                    <div class="md:col-span-5">
+                        <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-1">Last Name
+                            *</label>
+                        <input type="text" required class="w-full bat-input p-2 rounded text-sm placeholder-gray-600"
+                            placeholder="Wayne">
+                    </div>
+                </div>
+
+                <!-- Row 2: Contact -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-1">Phone Number
+                            *</label>
+                        <input type="tel" required class="w-full bat-input p-2 rounded text-sm placeholder-gray-600"
+                            placeholder="0912 345 6789">
+                    </div>
+                    <div>
+                        <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-1">Email Address
+                            *</label>
+                        <input type="email" required class="w-full bat-input p-2 rounded text-sm placeholder-gray-600"
+                            placeholder="admin@batcave.com">
+                    </div>
+                </div>
+
+                <!-- Row 3: Details -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-1">Employee ID
+                            *</label>
+                        <input type="text" required class="w-full bat-input p-2 rounded text-sm placeholder-gray-600"
+                            placeholder="EMP-2023-001">
+                    </div>
+                    <div>
+                        <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-1">Birthday
+                            *</label>
+                        <input type="date" required class="w-full bat-input p-2 rounded text-sm text-gray-300">
+                    </div>
+                </div>
+
+                <!-- Terms -->
+                <div class="pt-4 flex items-start gap-3">
+                    <input type="checkbox" id="terms" required class="bat-checkbox mt-1">
+                    <label for="terms" class="text-xs text-gray-400 leading-relaxed cursor-pointer select-none">
+                        I acknowledge and agree to the <span class="text-bat-gold hover:underline">Terms &
+                            Conditions</span> and <span class="text-bat-gold hover:underline">Privacy Protocols</span>
+                        of the Bat Cave System.
+                    </label>
+                </div>
+
+                <div class="pt-4 flex gap-4">
+                    <button type="button" onclick="toggleAuthMode('login')"
+                        class="w-1/3 bg-bat-800 text-gray-400 font-heading uppercase tracking-widest py-3 rounded hover:bg-bat-700 hover:text-white transition-all border border-bat-700">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="w-2/3 bg-bat-gold text-bat-950 font-heading uppercase tracking-widest py-3 rounded hover:bg-white transition-all shadow-glow font-bold">
+                        Submit Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="w-64 glass-header border-r border-bat-700/30 flex-col hidden md:flex z-20">
+        <div class="p-8 border-b border-bat-700/30 text-center">
+            <i class="fas fa-bat text-bat-gold text-2xl mb-2"></i>
+            <h2 class="font-heading text-lg text-white tracking-widest">Admin Panel</h2>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-6 space-y-1 px-3">
+            <button onclick="scrollToSection('dashboard')"
+                class="w-full flex items-center space-x-3 px-4 py-3 rounded hover:bg-white/5 text-bat-gold border-l-2 border-bat-gold transition-all bg-white/5">
+                <i class="fas fa-chart-pie w-5 text-center"></i>
+                <span class="text-xs font-bold uppercase tracking-wider">Overview</span>
+            </button>
+            <button onclick="scrollToSection('transactions')"
+                class="w-full flex items-center space-x-3 px-4 py-3 rounded text-gray-400 hover:bg-white/5 hover:text-white transition-all border-l-2 border-transparent">
+                <i class="fas fa-receipt w-5 text-center"></i>
+                <span class="text-xs font-bold uppercase tracking-wider">Transactions</span>
+            </button>
+            <button onclick="scrollToSection('reservations')"
+                class="w-full flex items-center space-x-3 px-4 py-3 rounded text-gray-400 hover:bg-white/5 hover:text-white transition-all border-l-2 border-transparent">
+                <i class="fas fa-list-alt w-5 text-center"></i>
+                <span class="text-xs font-bold uppercase tracking-wider">Reservations</span>
+            </button>
+            <button onclick="scrollToSection('menu')"
+                class="w-full flex items-center space-x-3 px-4 py-3 rounded text-gray-400 hover:bg-white/5 hover:text-white transition-all border-l-2 border-transparent">
+                <i class="fas fa-coffee w-5 text-center"></i>
+                <span class="text-xs font-bold uppercase tracking-wider">Inventory</span>
+            </button>
+            <div class="pt-4 pb-2 px-4 text-[0.6rem] uppercase tracking-widest text-gray-600 font-bold">System Modules
+            </div>
+            <button onclick="showFeatureAlert('Students Database')"
+                class="w-full flex items-center space-x-3 px-4 py-3 rounded text-gray-400 hover:bg-white/5 hover:text-white transition-all border-l-2 border-transparent">
+                <i class="fas fa-user-graduate w-5 text-center"></i>
+                <span class="text-xs font-bold uppercase tracking-wider">Students</span>
+            </button>
+            <button onclick="scrollToSection('settings')"
+                class="w-full flex items-center space-x-3 px-4 py-3 rounded text-gray-400 hover:bg-white/5 hover:text-white transition-all border-l-2 border-transparent">
+                <i class="fas fa-cog w-5 text-center"></i>
+                <span class="text-xs font-bold uppercase tracking-wider">Settings</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-bat-700/30">
+            <button onclick="logout()"
+                class="flex items-center space-x-3 px-4 py-3 text-gray-500 hover:text-red-400 transition-colors w-full rounded hover:bg-red-900/10">
+                <i class="fas fa-power-off"></i>
+                <span class="text-xs font-bold uppercase tracking-wider">Terminate</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-6 md:p-8 scroll-smooth relative" id="mainContent">
+
+        <!-- Top Bar -->
+        <header
+            class="flex justify-between items-center mb-10 sticky top-0 z-30 py-4 glass-header -mx-8 px-8 mt-[-1.5rem]">
+            <div>
+                <h1 class="font-heading text-xl text-white tracking-wide">Operations Deck</h1>
+                <p class="text-bat-gold text-[0.65rem] uppercase tracking-widest mt-0.5 opacity-80" id="currentDate">
+                    Initializing...</p>
+            </div>
+            <div class="flex items-center space-x-6">
+                <!-- Notification Bell -->
+                <div class="relative group">
+                    <button class="text-gray-400 hover:text-white transition-colors relative">
+                        <i class="fas fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                    </button>
+                    <!-- Notification Dropdown -->
+                    <div
+                        class="absolute right-0 mt-4 w-64 glass-panel rounded-lg shadow-elegant opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform origin-top-right z-50">
+                        <div class="p-3 border-b border-white/10 text-xs font-bold text-white uppercase tracking-wider">
+                            Alerts</div>
+                        <ul class="text-xs text-gray-300">
+                            <li class="p-3 hover:bg-white/5 border-b border-white/5 flex gap-3">
+                                <i class="fas fa-exclamation-circle text-yellow-500 mt-0.5"></i>
+                                <div>
+                                    <p class="text-white">Low Stock: Mocha</p>
+                                    <p class="text-[0.6rem] text-gray-500">2 mins ago</p>
+                                </div>
+                            </li>
+                            <li class="p-3 hover:bg-white/5 flex gap-3">
+                                <i class="fas fa-user-clock text-blue-400 mt-0.5"></i>
+                                <div>
+                                    <p class="text-white">New Request: H. Dent</p>
+                                    <p class="text-[0.6rem] text-gray-500">15 mins ago</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="h-6 w-[1px] bg-bat-700"></div>
+
+                <button onclick="scrollToSection('settings')"
+                    class="flex items-center gap-3 hover:bg-white/5 p-2 rounded-lg transition-colors">
+                    <div class="text-right hidden md:block">
+                        <p class="text-xs font-bold text-white leading-none" id="headerAdminName">Admin</p>
+                        <p class="text-[0.6rem] text-gray-500 uppercase tracking-wider">Level 5</p>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-bat-gold to-yellow-700 p-[1px]">
+                        <div class="w-full h-full rounded-full bg-bat-900 flex items-center justify-center">
+                            <i class="fas fa-user-secret text-bat-gold text-sm"></i>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="mb-12">
+            <!-- Metrics Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Card 1 -->
+                <div class="glass-panel p-6 rounded-lg relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <i class="fas fa-coins text-6xl text-bat-gold"></i>
+                    </div>
+                    <p class="text-gray-400 text-[0.6rem] uppercase tracking-widest font-bold">Daily Revenue</p>
+                    <h3 class="text-3xl font-heading text-white mt-2">₱12,450</h3>
+                    <div
+                        class="mt-4 flex items-center text-[0.65rem] text-green-400 bg-green-400/10 w-fit px-2 py-1 rounded">
+                        <i class="fas fa-arrow-trend-up mr-1"></i> +15.3%
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="glass-panel p-6 rounded-lg relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <i class="fas fa-users text-6xl text-blue-400"></i>
+                    </div>
+                    <p class="text-gray-400 text-[0.6rem] uppercase tracking-widest font-bold">Active Guests</p>
+                    <h3 class="text-3xl font-heading text-white mt-2">24</h3>
+                    <div class="mt-4 w-full bg-bat-900 rounded-full h-1.5 overflow-hidden">
+                        <div class="bg-blue-500 h-1.5 rounded-full" style="width: 45%"></div>
+                    </div>
+                    <p class="text-[0.6rem] text-gray-500 mt-2">45% Capacity</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass-panel p-6 rounded-lg relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <i class="fas fa-inbox text-6xl text-yellow-500"></i>
+                    </div>
+                    <p class="text-gray-400 text-[0.6rem] uppercase tracking-widest font-bold">Pending Requests</p>
+                    <h3 class="text-3xl font-heading text-white mt-2">3</h3>
+                    <div
+                        class="mt-4 flex items-center text-[0.65rem] text-yellow-500 bg-yellow-500/10 w-fit px-2 py-1 rounded">
+                        Action Required
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expanded Chart Section -->
+            <div class="glass-panel p-8 rounded-lg mb-8 relative">
+                <div class="flex justify-between items-end mb-8">
+                    <div>
+                        <h3 class="font-heading text-lg text-white tracking-widest">Revenue Analytics</h3>
+                        <p class="text-[0.65rem] text-gray-400 uppercase tracking-widest mt-1">Performance Overview:
+                            Last 7 Days</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <select
+                            class="bg-bat-900 border border-white/10 text-xs text-gray-300 rounded px-3 py-1 focus:outline-none focus:border-bat-gold">
+                            <option>Weekly View</option>
+                            <option>Monthly View</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Chart Container -->
+                <div
+                    class="h-64 w-full flex items-end justify-between gap-4 px-4 pb-2 border-b border-white/5 relative">
+                    <!-- Grid Lines -->
+                    <div class="absolute inset-0 flex flex-col justify-between pointer-events-none pb-2">
+                        <div class="border-t border-white/5 w-full h-0"></div>
+                        <div class="border-t border-white/5 w-full h-0"></div>
+                        <div class="border-t border-white/5 w-full h-0"></div>
+                        <div class="border-t border-white/5 w-full h-0"></div>
+                        <div class="border-t border-white/5 w-full h-0"></div>
+                    </div>
+
+                    <!-- Bars -->
+                    <div class="w-full bg-bat-700/30 rounded-t-sm relative group chart-bar cursor-pointer"
+                        style="height: 45%; animation-delay: 0.1s">
+                        <div
+                            class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 text-[0.6rem] bg-black border border-white/10 text-white px-2 py-1 rounded transition-opacity whitespace-nowrap z-10">
+                            ₱ 4,500</div>
+                    </div>
+                    <div class="w-full bg-bat-700/30 rounded-t-sm relative group chart-bar cursor-pointer"
+                        style="height: 60%; animation-delay: 0.15s">
+                        <div
+                            class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 text-[0.6rem] bg-black border border-white/10 text-white px-2 py-1 rounded transition-opacity whitespace-nowrap z-10">
+                            ₱ 6,000</div>
+                    </div>
+                    <div class="w-full bg-bat-700/30 rounded-t-sm relative group chart-bar cursor-pointer"
+                        style="height: 35%; animation-delay: 0.2s">
+                        <div
+                            class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 text-[0.6rem] bg-black border border-white/10 text-white px-2 py-1 rounded transition-opacity whitespace-nowrap z-10">
+                            ₱ 3,500</div>
+                    </div>
+                    <div class="w-full bg-bat-700/30 rounded-t-sm relative group chart-bar cursor-pointer"
+                        style="height: 75%; animation-delay: 0.25s">
+                        <div
+                            class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 text-[0.6rem] bg-black border border-white/10 text-white px-2 py-1 rounded transition-opacity whitespace-nowrap z-10">
+                            ₱ 7,500</div>
+                    </div>
+                    <div class="w-full bg-bat-gold rounded-t-sm shadow-glow relative group chart-bar cursor-pointer"
+                        style="height: 90%; animation-delay: 0.3s">
+                        <div
+                            class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 text-[0.6rem] bg-black border border-white/10 text-white px-2 py-1 rounded transition-opacity whitespace-nowrap z-10">
+                            ₱ 12,450</div>
+                    </div>
+                    <div class="w-full bg-bat-700/30 rounded-t-sm relative group chart-bar cursor-pointer"
+                        style="height: 55%; animation-delay: 0.35s">
+                        <div
+                            class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 text-[0.6rem] bg-black border border-white/10 text-white px-2 py-1 rounded transition-opacity whitespace-nowrap z-10">
+                            ₱ 5,500</div>
+                    </div>
+                    <div class="w-full bg-bat-700/30 rounded-t-sm relative group chart-bar cursor-pointer"
+                        style="height: 80%; animation-delay: 0.4s">
+                        <div
+                            class="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 text-[0.6rem] bg-black border border-white/10 text-white px-2 py-1 rounded transition-opacity whitespace-nowrap z-10">
+                            ₱ 8,000</div>
+                    </div>
+                </div>
+                <!-- X Axis -->
+                <div class="flex justify-between px-4 mt-3 text-[0.6rem] text-gray-500 font-mono tracking-widest">
+                    <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span
+                        class="text-bat-gold font-bold">FRI</span><span>SAT</span><span>SUN</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transaction History Section -->
+        <section id="transactions" class="glass-panel rounded-lg shadow-elegant mb-12 overflow-hidden">
+            <div class="p-6 border-b border-white/5 flex justify-between items-center bg-white/5">
+                <div>
+                    <h3 class="font-heading text-lg text-white tracking-widest">Transaction History</h3>
+                    <p class="text-xs text-gray-400 mt-1">Real-time financial log</p>
+                </div>
+                <button onclick="showFeatureAlert('Download All Reports')"
+                    class="text-xs text-bat-gold hover:text-white transition-colors uppercase tracking-wider font-bold">
+                    <i class="fas fa-file-download mr-1"></i> Download All
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-bat-900/50 text-gray-400 text-[0.6rem] uppercase tracking-widest font-bold">
+                        <tr>
+                            <th class="p-5 pl-6">Trans ID</th>
+                            <th class="p-5">Time</th>
+                            <th class="p-5">Student / Details</th>
+                            <th class="p-5">Method</th>
+                            <th class="p-5 text-right">Amount</th>
+                            <th class="p-5 text-center">Receipt</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm text-gray-300 divide-y divide-white/5" id="transactionTableBody">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reservation Table Section -->
+        <section id="reservations" class="glass-panel rounded-lg shadow-elegant mb-12 overflow-hidden">
+            <div
+                class="p-6 border-b border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 bg-white/5">
+                <div class="flex items-center gap-3">
+                    <h3 class="font-heading text-lg text-white tracking-widest">Reservations</h3>
+                    <span class="bg-bat-gold text-bat-950 text-[0.6rem] font-bold px-2 py-0.5 rounded-full"
+                        id="resCount">12</span>
+                </div>
+
+                <div class="flex gap-2 w-full md:w-auto">
+                    <button onclick="toggleModal('modalOverlay')"
+                        class="bg-bat-gold hover:bg-white text-bat-950 text-xs font-bold px-4 py-2 rounded shadow-glow transition-all flex items-center gap-2">
+                        <i class="fas fa-plus"></i> <span class="hidden md:inline">New Entry</span>
+                    </button>
+                    <button onclick="exportToCSV()"
+                        class="bg-bat-800 hover:bg-bat-700 text-gray-300 text-xs font-bold px-4 py-2 rounded border border-white/10 transition-all flex items-center gap-2">
+                        <i class="fas fa-download"></i> <span class="hidden md:inline">Export CSV</span>
+                    </button>
+                    <div class="relative flex-1 md:w-64">
+                        <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="Search..."
+                            class="bg-bat-950/50 border border-white/10 text-xs text-white pl-9 pr-4 py-2 w-full focus:outline-none focus:border-bat-gold rounded">
+                        <i class="fas fa-search absolute left-3 top-2.5 text-gray-500 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-bat-900/50 text-gray-400 text-[0.6rem] uppercase tracking-widest font-bold">
+                        <tr>
+                            <th class="p-5 pl-6">Guest Info</th>
+                            <th class="p-5">Schedule</th>
+                            <th class="p-5">Booking Details</th>
+                            <th class="p-5 text-right">Total</th>
+                            <th class="p-5 text-center">Status</th>
+                            <th class="p-5 text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm text-gray-300 divide-y divide-white/5" id="reservationTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-4 border-t border-white/5 flex justify-between items-center bg-black/20">
+                <span class="text-[0.7rem] text-gray-500 uppercase tracking-widest" id="tableInfo">Loading
+                    records...</span>
+                <div class="flex space-x-1">
+                    <button id="prevBtn" onclick="changePage(-1)"
+                        class="w-8 h-8 flex items-center justify-center bg-bat-800 text-gray-400 rounded hover:bg-bat-700 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"><i
+                            class="fas fa-chevron-left"></i></button>
+                    <button id="nextBtn" onclick="changePage(1)"
+                        class="w-8 h-8 flex items-center justify-center bg-bat-800 text-gray-400 rounded hover:bg-bat-700 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"><i
+                            class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Manager -->
+        <section id="menu" class="mb-20">
+            <div class="flex justify-between items-end mb-6">
+                <div>
+                    <h3 class="font-heading text-lg text-white tracking-widest">Inventory Control</h3>
+                    <p class="text-gray-500 text-xs mt-1">Real-time menu availability management</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Item 1 -->
+                <div
+                    class="glass-panel p-4 rounded-lg flex items-center justify-between group hover:border-bat-gold/30 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-bat-900 rounded flex items-center justify-center text-bat-gold">
+                            <i class="fas fa-mug-hot"></i>
+                        </div>
+                        <div>
+                            <p
+                                class="text-white font-serif italic text-lg leading-none mb-1 group-hover:text-bat-gold transition-colors">
+                                The Bat Brew</p>
+                            <p class="text-[0.65rem] text-green-400 uppercase tracking-wider stock-label font-bold">
+                                Available</p>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" checked onchange="handleMenuToggle(this, 'The Bat Brew')"
+                            class="sr-only peer">
+                        <div
+                            class="w-11 h-6 bg-bat-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500/20 peer-checked:after:bg-green-500 border border-white/10">
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Item 2 -->
+                <div
+                    class="glass-panel p-4 rounded-lg flex items-center justify-between group hover:border-bat-gold/30 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-bat-900 rounded flex items-center justify-center text-bat-gold">
+                            <i class="fas fa-bread-slice"></i>
+                        </div>
+                        <div>
+                            <p
+                                class="text-white font-serif italic text-lg leading-none mb-1 group-hover:text-bat-gold transition-colors">
+                                Velvet Muffin</p>
+                            <p class="text-[0.65rem] text-green-400 uppercase tracking-wider stock-label font-bold">
+                                Available</p>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" checked onchange="handleMenuToggle(this, 'Velvet Muffin')"
+                            class="sr-only peer">
+                        <div
+                            class="w-11 h-6 bg-bat-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500/20 peer-checked:after:bg-green-500 border border-white/10">
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Item 3 -->
+                <div
+                    class="glass-panel p-4 rounded-lg flex items-center justify-between group hover:border-bat-gold/30 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-bat-900 rounded flex items-center justify-center text-gray-600">
+                            <i class="fas fa-cookie"></i>
+                        </div>
+                        <div>
+                            <p
+                                class="text-white font-serif italic text-lg leading-none mb-1 group-hover:text-bat-gold transition-colors">
+                                Midnight Mocha</p>
+                            <p class="text-[0.65rem] text-red-400 uppercase tracking-wider stock-label font-bold">Out of
+                                Stock</p>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" onchange="handleMenuToggle(this, 'Midnight Mocha')" class="sr-only peer">
+                        <div
+                            class="w-11 h-6 bg-bat-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500/20 peer-checked:after:bg-green-500 border border-white/10">
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="mb-20">
+            <div class="flex justify-between items-end mb-6">
+                <div>
+                    <h3 class="font-heading text-lg text-white tracking-widest">Admin Settings</h3>
+                    <p class="text-gray-500 text-xs mt-1">Manage personnel profile and security</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Profile Form -->
+                <div class="lg:col-span-2 glass-panel p-8 rounded-lg">
+                    <h4 class="text-white font-serif italic text-lg mb-6 pb-2 border-b border-white/5">Personnel
+                        Information</h4>
+                    <form onsubmit="handleProfileUpdate(event)" class="space-y-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-2">First
+                                    Name</label>
+                                <input type="text" id="settingsFirstName" class="w-full bat-input p-3 rounded text-sm"
+                                    required>
+                            </div>
+                            <div>
+                                <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-2">Last
+                                    Name</label>
+                                <input type="text" id="settingsLastName" class="w-full bat-input p-3 rounded text-sm"
+                                    required>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-2">Employee
+                                    ID (Locked)</label>
+                                <input type="text" id="settingsEmpId"
+                                    class="w-full bat-input p-3 rounded text-sm bg-bat-950/50 text-gray-500" disabled>
+                            </div>
+                            <div>
+                                <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-2">Username
+                                    (Locked)</label>
+                                <input type="text" id="settingsUsername"
+                                    class="w-full bat-input p-3 rounded text-sm bg-bat-950/50 text-gray-500" disabled>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-2">Email
+                                    Address</label>
+                                <input type="email" id="settingsEmail" class="w-full bat-input p-3 rounded text-sm"
+                                    required>
+                            </div>
+                            <div>
+                                <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-2">Phone
+                                    Number</label>
+                                <input type="tel" id="settingsPhone" class="w-full bat-input p-3 rounded text-sm"
+                                    required>
+                            </div>
+                        </div>
+                        <div>
+                            <label
+                                class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-2">Birthday</label>
+                            <input type="date" id="settingsBirthday"
+                                class="w-full bat-input p-3 rounded text-sm text-gray-300">
+                        </div>
+                        <div class="pt-4 flex justify-end">
+                            <button type="submit"
+                                class="bg-bat-gold hover:bg-white text-bat-950 text-xs font-bold px-6 py-3 rounded shadow-glow transition-all uppercase tracking-widest">
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Security Form -->
+                <div class="glass-panel p-8 rounded-lg h-fit">
+                    <h4 class="text-white font-serif italic text-lg mb-6 pb-2 border-b border-white/5">Security
+                        Protocols</h4>
+                    <form onsubmit="handlePasswordUpdate(event)" class="space-y-5">
+                        <div>
+                            <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-2">Current
+                                Password</label>
+                            <input type="password" class="w-full bat-input p-3 rounded text-sm" placeholder="••••••••"
+                                required>
+                        </div>
+                        <div>
+                            <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-2">New
+                                Password</label>
+                            <input type="password" class="w-full bat-input p-3 rounded text-sm"
+                                placeholder="Minimum 8 chars" required>
+                        </div>
+                        <div>
+                            <label class="block text-[0.65rem] uppercase tracking-wider text-gray-400 mb-2">Confirm New
+                                Password</label>
+                            <input type="password" class="w-full bat-input p-3 rounded text-sm"
+                                placeholder="Repeat password" required>
+                        </div>
+                        <div class="pt-4">
+                            <button type="submit"
+                                class="w-full bg-bat-800 hover:bg-bat-700 text-white text-xs font-bold px-6 py-3 rounded border border-white/10 transition-all uppercase tracking-widest">
+                                Update Credentials
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <div class="text-center text-[0.6rem] text-gray-600 font-mono pb-4 uppercase tracking-widest opacity-50">
+            Bat Computer System v9.2 • Secure Connection Established
+        </div>
+
+    </main>
+
+    <script>
+        // --- 0. CURRENT USER STATE ---
+        let currentUser = {
+            firstName: "Bruce",
+            lastName: "Wayne",
+            username: "admin",
+            empId: "EMP-001",
+            email: "admin@batcave.com",
+            phone: "0912 345 6789",
+            birthday: "1980-02-19"
+        };
+
+        // --- 1. AUTHENTICATION LOGIC (LOGIN / REGISTER) ---
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('usernameInput').value;
+            const password = document.getElementById('passwordInput').value;
+            const overlay = document.getElementById('loginOverlay');
+            const errorMsg = document.getElementById('loginError');
+
+            // Simple credential check
+            if (username.toLowerCase() === 'admin' && password.toLowerCase() === 'wayne') {
+                overlay.style.opacity = '0';
+                setTimeout(() => overlay.remove(), 500);
+
+                // Initialize Data
+                renderTable();
+                renderTransactions();
+                renderSettings(); // Populate settings form
+                updateHeaderName(); // Set name in header
+
+                showToast(`Welcome back, ${currentUser.firstName}.`, 'success');
+            } else {
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        function toggleAuthMode(mode) {
+            const loginForm = document.getElementById('loginFormContainer');
+            const registerForm = document.getElementById('registerFormContainer');
+
+            if (mode === 'register') {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+            } else {
+                registerForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+            }
+        }
+
+        function handleRegistration(e) {
+            e.preventDefault();
+            setTimeout(() => {
+                showToast('Registration Successful! Please log in.', 'success');
+                e.target.reset();
+                toggleAuthMode('login');
+            }, 500);
+        }
+
+        // --- 2. SETTINGS & PROFILE LOGIC ---
+        function renderSettings() {
+            document.getElementById('settingsFirstName').value = currentUser.firstName;
+            document.getElementById('settingsLastName').value = currentUser.lastName;
+            document.getElementById('settingsEmpId').value = currentUser.empId;
+            document.getElementById('settingsUsername').value = currentUser.username;
+            document.getElementById('settingsEmail').value = currentUser.email;
+            document.getElementById('settingsPhone').value = currentUser.phone;
+            document.getElementById('settingsBirthday').value = currentUser.birthday;
+        }
+
+        function handleProfileUpdate(e) {
+            e.preventDefault();
+
+            // Update State
+            currentUser.firstName = document.getElementById('settingsFirstName').value;
+            currentUser.lastName = document.getElementById('settingsLastName').value;
+            currentUser.email = document.getElementById('settingsEmail').value;
+            currentUser.phone = document.getElementById('settingsPhone').value;
+            currentUser.birthday = document.getElementById('settingsBirthday').value;
+
+            // Update UI
+            updateHeaderName();
+            showToast('Profile updated successfully.', 'success');
+        }
+
+        function handlePasswordUpdate(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast('Security credentials updated.', 'success');
+        }
+
+        function updateHeaderName() {
+            document.getElementById('headerAdminName').textContent = currentUser.firstName;
+        }
+
+        // --- 3. DATA STORE ---
+        let allReservations = [
+            { id: 1, name: "Bruce Wayne", studentId: "21-00001", date: "2023-10-24", time: "22:00", type: "Standard", equip: ["Wifi"], total: 75.00, status: "confirmed" },
+            { id: 2, name: "Selina Kyle", studentId: "21-04532", date: "2023-10-24", time: "23:30", type: "Standard", equip: ["Projector"], total: 200.00, status: "pending" },
+            { id: 3, name: "Harvey Dent", studentId: "20-00123", date: "2023-10-25", time: "09:00", type: "Event", equip: ["Mic", "Speaker"], total: 1000.00, status: "rejected" },
+            { id: 4, name: "Dick Grayson", studentId: "22-11223", date: "2023-10-25", time: "14:00", type: "Standard", equip: [], total: 100.00, status: "pending" },
+            { id: 5, name: "Tim Drake", studentId: "23-09876", date: "2023-10-25", time: "16:00", type: "Standard", equip: ["Wifi"], total: 75.00, status: "confirmed" },
+            { id: 6, name: "Jason Todd", studentId: "21-99887", date: "2023-10-26", time: "10:00", type: "Standard", equip: [], total: 50.00, status: "confirmed" },
+            { id: 7, name: "Barbara Gordon", studentId: "19-12345", date: "2023-10-26", time: "11:00", type: "Event", equip: ["Projector"], total: 1300.00, status: "confirmed" },
+            { id: 8, name: "Damian Wayne", studentId: "25-00001", date: "2023-10-27", time: "08:00", type: "Standard", equip: [], total: 50.00, status: "rejected" },
+            { id: 9, name: "Clark Kent", studentId: "99-99999", date: "2023-10-27", time: "12:00", type: "Standard", equip: [], total: 50.00, status: "pending" },
+            { id: 10, name: "Diana Prince", studentId: "00-00001", date: "2023-10-27", time: "13:00", type: "Event", equip: [], total: 1000.00, status: "confirmed" },
+        ];
+
+        // Mock Transaction Data
+        let transactions = [
+            { id: "TX-9921", time: "10:42 PM", user: "Bruce Wayne", details: "Booking + Coffee", method: "GCash", amount: 195.00 },
+            { id: "TX-9920", time: "10:15 PM", user: "Dick Grayson", details: "Standard Booking", method: "Cash", amount: 100.00 },
+            { id: "TX-9919", time: "09:55 PM", user: "Tim Drake", details: "Booking + Muffin", method: "GCash", amount: 140.00 },
+            { id: "TX-9918", time: "09:30 PM", user: "Guest", details: "Coffee Takeout", method: "Cash", amount: 120.00 },
+        ];
+
+        let currentPage = 1;
+        const rowsPerPage = 5;
+        let filteredData = [...allReservations];
+
+        // --- 4. CORE RENDER LOGIC ---
+        function renderTable() {
+            const tableBody = document.getElementById('reservationTableBody');
+            tableBody.innerHTML = '';
+
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const endIndex = startIndex + rowsPerPage;
+            const pageData = filteredData.slice(startIndex, endIndex);
+
+            // Update Counts
+            document.getElementById('resCount').textContent = filteredData.length;
+
+            if (pageData.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-gray-500 italic">No records found matching your criteria.</td></tr>`;
+            } else {
+                pageData.forEach(res => {
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-white/5 transition-colors group";
+
+                    let statusClass = "";
+                    if (res.status === 'confirmed') statusClass = "status-confirmed";
+                    else if (res.status === 'rejected') statusClass = "status-rejected";
+                    else statusClass = "status-pending";
+
+                    let actions = '';
+                    if (res.status === 'pending') {
+                        actions = `
+                            <button onclick="updateStatus(${res.id}, 'confirmed')" class="text-green-400 hover:text-white mx-1 bg-green-500/10 hover:bg-green-500 p-1.5 rounded transition-all" title="Approve"><i class="fas fa-check"></i></button>
+                            <button onclick="updateStatus(${res.id}, 'rejected')" class="text-red-400 hover:text-white mx-1 bg-red-500/10 hover:bg-red-500 p-1.5 rounded transition-all" title="Reject"><i class="fas fa-times"></i></button>
+                        `;
+                    } else {
+                        actions = `<button class="text-gray-600 hover:text-bat-gold transition-colors" title="View Details"><i class="fas fa-ellipsis-h"></i></button>`;
+                    }
+
+                    row.innerHTML = `
+                        <td class="p-5 pl-6">
+                            <div class="font-bold text-white text-sm">${res.name}</div>
+                            <div class="text-[0.6rem] text-bat-gold font-mono uppercase tracking-wide mt-0.5">${res.studentId}</div>
+                        </td>
+                        <td class="p-5">
+                            <div class="text-gray-300 text-xs flex items-center gap-2"><i class="fas fa-calendar-alt text-gray-600"></i> ${res.date}</div>
+                            <div class="text-[0.65rem] text-gray-500 mt-1 pl-5">${res.time}</div>
+                        </td>
+                        <td class="p-5">
+                            <div class="text-white text-xs font-bold">${res.type}</div>
+                            <div class="text-[0.6rem] text-gray-500 mt-0.5">${res.equip.length > 0 ? '+ ' + res.equip.join(', ') : 'No Add-ons'}</div>
+                        </td>
+                        <td class="p-5 text-right font-mono text-white text-sm font-bold">₱${res.total.toFixed(2)}</td>
+                        <td class="p-5 text-center">
+                            <span class="status-badge ${statusClass}">${res.status}</span>
+                        </td>
+                        <td class="p-5 text-center">
+                            ${actions}
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+
+            const totalRecords = filteredData.length;
+            const displayStart = totalRecords === 0 ? 0 : startIndex + 1;
+            const displayEnd = Math.min(endIndex, totalRecords);
+            document.getElementById('tableInfo').textContent = `SHOWING ${displayStart}-${displayEnd} OF ${totalRecords} RECORDS`;
+
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = endIndex >= totalRecords;
+        }
+
+        function renderTransactions() {
+            const tableBody = document.getElementById('transactionTableBody');
+            tableBody.innerHTML = '';
+
+            transactions.forEach(tx => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-white/5 transition-colors border-b border-white/5";
+                row.innerHTML = `
+                    <td class="p-5 pl-6 font-mono text-xs text-bat-gold">${tx.id}</td>
+                    <td class="p-5 text-xs text-gray-400">${tx.time}</td>
+                    <td class="p-5">
+                        <div class="text-white text-sm font-bold">${tx.user}</div>
+                        <div class="text-[0.6rem] text-gray-500">${tx.details}</div>
+                    </td>
+                    <td class="p-5 text-xs">
+                        <span class="px-2 py-0.5 rounded ${tx.method === 'GCash' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/30' : 'bg-green-500/10 text-green-400 border border-green-500/30'}">${tx.method}</span>
+                    </td>
+                    <td class="p-5 text-right font-mono text-white font-bold">₱${tx.amount.toFixed(2)}</td>
+                    <td class="p-5 text-center">
+                        <button onclick="showFeatureAlert('Receipt Download')" class="text-gray-500 hover:text-white transition-colors"><i class="fas fa-file-invoice"></i></button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // --- 5. MODAL & FORM LOGIC ---
+        function toggleModal(modalID) {
+            const modal = document.getElementById(modalID);
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function handleManualReservation(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+
+            let total = formData.get('type') === 'Event' ? 1000 : 50;
+
+            const newRes = {
+                id: allReservations.length + 1,
+                name: formData.get('name'),
+                studentId: formData.get('studentId'),
+                date: formData.get('date'),
+                time: formData.get('time'),
+                type: formData.get('type'),
+                equip: [],
+                total: total,
+                status: 'confirmed'
+            };
+
+            allReservations.unshift(newRes);
+            handleSearch();
+            toggleModal('modalOverlay');
+            e.target.reset();
+            showToast('New reservation created successfully.', 'success');
+        }
+
+        // --- 6. CSV EXPORT LOGIC ---
+        function exportToCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "ID,Name,Student ID,Date,Time,Type,Total,Status\n";
+
+            filteredData.forEach(row => {
+                let rowStr = `${row.id},"${row.name}",${row.studentId},${row.date},${row.time},${row.type},${row.total},${row.status}`;
+                csvContent += rowStr + "\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "bat_cave_reservations.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Data export initiated.', 'info');
+        }
+
+        // --- 7. SYSTEM UTILITIES ---
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            filteredData = allReservations.filter(item =>
+                item.name.toLowerCase().includes(query) ||
+                item.studentId.toLowerCase().includes(query)
+            );
+            currentPage = 1;
+            renderTable();
+        }
+
+        function changePage(direction) {
+            currentPage += direction;
+            renderTable();
+        }
+
+        function updateStatus(id, newStatus) {
+            const index = allReservations.findIndex(r => r.id === id);
+            if (index !== -1) {
+                allReservations[index].status = newStatus;
+                handleSearch();
+                showToast(`Reservation status updated: ${newStatus.toUpperCase()}`, newStatus === 'confirmed' ? 'success' : 'alert');
+            }
+        }
+
+        function handleMenuToggle(checkbox, itemName) {
+            const status = checkbox.checked ? 'Available' : 'Out of Stock';
+            const label = checkbox.parentElement.previousElementSibling.querySelector('.stock-label');
+
+            label.textContent = status;
+            label.className = `text-[0.65rem] uppercase tracking-wider stock-label font-bold ${checkbox.checked ? 'text-green-400' : 'text-red-400'}`;
+
+            showToast(`${itemName}: Inventory Updated`, checkbox.checked ? 'info' : 'alert');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            let borderClass = 'border-bat-gold';
+            let bgClass = 'bg-bat-900';
+            let icon = '<i class="fas fa-info-circle text-bat-gold"></i>';
+
+            if (type === 'success') {
+                borderClass = 'border-green-500';
+                icon = '<i class="fas fa-check-circle text-green-500"></i>';
+            }
+            if (type === 'alert') {
+                borderClass = 'border-red-500';
+                icon = '<i class="fas fa-exclamation-triangle text-red-500"></i>';
+            }
+
+            toast.className = `toast glass-panel p-4 rounded border-l-4 ${borderClass} text-white flex items-center gap-3 min-w-[300px] shadow-elegant`;
+            toast.innerHTML = `${icon} <span class="text-xs font-semibold">${message}</span>`;
+
+            container.appendChild(toast);
+
+            // Animation Trigger
+            setTimeout(() => toast.classList.add('show'), 10);
+
+            // Cleanup
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showFeatureAlert(name) {
+            showToast(`Module '${name}' is restricted in demo mode.`, 'alert');
+        }
+
+        function logout() { location.reload(); }
+
+        // Time Update
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).toUpperCase();
+        }, 1000);
+
+    </script>
+</body>
+
+</html>
